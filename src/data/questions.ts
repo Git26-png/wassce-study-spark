@@ -65,5 +65,12 @@ export const subjects: Subject[] = [
   },
 ];
 
+import { levels, extraLevels, type LevelId } from "./levels";
+export { levels, type LevelId };
+
 export const getSubject = (id: string) => subjects.find((s) => s.id === id);
-export const bestKey = (id: string) => `wph-best-${id}`;
+export const getQuestions = (s: Subject, level: LevelId): Question[] =>
+  level === "warmup" ? s.questions : extraLevels[s.id]?.[level] ?? [];
+export const totalQuestions = (s: Subject) => levels.reduce((n, l) => n + getQuestions(s, l.id).length, 0);
+// Warm-Up keeps the original key so existing best scores are preserved.
+export const bestKey = (id: string, level: LevelId = "warmup") => (level === "warmup" ? `wph-best-${id}` : `wph-best-${id}-${level}`);
