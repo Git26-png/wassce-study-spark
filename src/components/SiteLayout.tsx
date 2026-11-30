@@ -1,5 +1,54 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+declare global {
+  interface Window {
+    adsbygoogle?: unknown[];
+  }
+}
+
+const ADS_CLIENT = "ca-pub-7751341503177836";
+const ADS_SLOT = "9086279720";
+
+function AdUnit() {
+  const adRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const scriptUrl = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS_CLIENT}`;
+    if (!document.querySelector(`script[src="${scriptUrl}"]`)) {
+      const script = document.createElement("script");
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.src = scriptUrl;
+      document.head.appendChild(script);
+    }
+
+    if (adRef.current && !adRef.current.dataset.adsbygoogleStatus) {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (error) {
+        console.info("AdSense slot could not initialize", error);
+      }
+    }
+  }, []);
+
+  return (
+    <aside className="mx-auto my-10 w-full max-w-3xl px-4" aria-label="Advertisement">
+      <div className="min-h-[110px] rounded-lg border border-dashed p-2 text-center text-xs text-muted-foreground">
+        <span className="mb-1 block uppercase tracking-wider">Advertisement</span>
+        <ins
+          ref={adRef}
+          className="adsbygoogle"
+          style={{ display: "block", minHeight: 90 }}
+          data-ad-client={ADS_CLIENT}
+          data-ad-slot={ADS_SLOT}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      </div>
+    </aside>
+  );
+}
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false);
@@ -27,6 +76,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <main className="flex-1 mx-auto w-full max-w-3xl px-4 py-6">{children}</main>
+      <AdUnit />
       <footer className="border-t py-6">
         <div className="mx-auto max-w-3xl px-4 text-center text-xs text-muted-foreground">
           <p>© {new Date().getFullYear()} WASSCE Prep Hub. Practice smart, pass strong.</p>
